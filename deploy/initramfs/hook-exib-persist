@@ -1,0 +1,28 @@
+#!/bin/sh
+# Copy persist repart tools into the initramfs.
+
+set -e
+
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case $1 in
+prereqs)
+  prereqs
+  exit 0
+  ;;
+esac
+
+. /usr/share/initramfs-tools/hook-functions
+
+copy_exec /usr/sbin/resize2fs
+copy_exec /usr/sbin/mkfs.ext4
+copy_exec /usr/sbin/sfdisk
+copy_exec /usr/sbin/blockdev
+copy_exec /usr/sbin/e2fsck
+copy_exec /usr/sbin/partprobe
+copy_exec /usr/sbin/blkid
+if [ -f /etc/mke2fs.conf ]; then
+  copy_file config /etc/mke2fs.conf
+fi
+copy_file script /opt/exib-player/persist-repart.sh /sbin/exib-persist-repart
+exit 0

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <title>Пульт — player-exib</title>
+  <link rel="stylesheet" href="/common/ui/page.css">
+  <link rel="stylesheet" href="/common/ui/modal.css">
+  <link rel="stylesheet" href="/style.css?v=20260825aa">
+</head>
+<body class="desk">
+  <div class="wrap">
+    <div class="exib-head">
+      <div>
+        <h1>player-exib</h1>
+        <p class="sub">Пульт · без логина</p>
+      </div>
+      <div class="site-stats" aria-label="Системные показатели">
+        <span class="site-stat site-stat--eth">
+          <span class="site-stat-k" id="nav-stat-eth-k">eth0</span>
+          <span class="site-stat-v" id="nav-stat-eth">—</span>
+        </span>
+        <span class="site-stat site-stat--cpu">
+          <span class="site-stat-k">CPU</span>
+          <span class="site-stat-v" id="nav-stat-cpu">—</span>
+        </span>
+        <span class="site-stat site-stat--ram">
+          <span class="site-stat-k">RAM</span>
+          <span class="site-stat-v" id="nav-stat-ram">—</span>
+        </span>
+        <span class="site-stat site-stat--usb">
+          <span class="site-stat-k">USB</span>
+          <span class="site-stat-v" id="nav-stat-usb">—</span>
+        </span>
+        <span class="site-stat site-stat--proj">
+          <span class="site-stat-k">PROJ</span>
+          <span class="site-stat-v" id="nav-stat-proj">—</span>
+        </span>
+      </div>
+      <div class="exib-head-actions">
+        <div id="hdmi" class="badge muted">HDMI …</div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Воспроизведение</h2>
+        <span id="play-badge" class="badge off">стоп</span>
+      </div>
+      <p class="hint" id="now-file">ролик задаётся в админке</p>
+      <div class="desk-actions">
+        <button id="play" class="primary" type="button">Играть</button>
+        <button id="stop" class="secondary" type="button">Стоп</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Проектор</h2>
+        <span id="proj-badge" class="badge off">RS232 …</span>
+      </div>
+      <div class="proj-io" id="proj-now">
+        <div>запрос: <span data-proj="req">—</span></div>
+        <div>ответ: <span data-proj="rep">—</span></div>
+      </div>
+      <div class="desk-actions">
+        <button id="proj-on" class="start" type="button">Включить</button>
+        <button id="proj-off" class="danger" type="button">Выключить</button>
+      </div>
+    </section>
+
+    <p id="status" class="status">—</p>
+  </div>
+
+  <div id="confirm-modal" class="modal confirm-modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-box modal-confirm">
+      <div class="modal-head">
+        <h2 id="confirm-title">Подтверждение</h2>
+        <button type="button" class="stop btn-modal-close" id="confirm-close" data-modal-close aria-label="Закрыть">×</button>
+      </div>
+      <p id="confirm-text" class="confirm-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="stop" id="confirm-cancel" data-modal-close>Отмена</button>
+        <button type="button" class="kill" id="confirm-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/common/ui/modal.js"></script>
+  <script src="/common/ui/confirm.js"></script>
+  <script src="/desk.js?v=20260825x"></script>
+</body>
+</html>

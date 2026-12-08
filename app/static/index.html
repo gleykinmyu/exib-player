@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <title>player-exib</title>
+  <link rel="stylesheet" href="/common/ui/page.css">
+  <link rel="stylesheet" href="/common/ui/modal.css">
+  <link rel="stylesheet" href="/style.css?v=20260825v">
+</head>
+<body>
+<div class="wrap">
+    <div class="exib-head">
+    <div>
+      <h1>player-exib</h1>
+      <p class="sub">Панель управления плеером</p>
+    </div>
+    <div class="site-stats" aria-label="Системные показатели">
+      <span class="site-stat site-stat--eth">
+        <span class="site-stat-k" id="nav-stat-eth-k">eth0</span>
+        <span class="site-stat-v" id="nav-stat-eth">—</span>
+      </span>
+      <span class="site-stat-sep" aria-hidden="true"></span>
+      <span class="site-stat site-stat--cpu">
+        <span class="site-stat-k">CPU</span>
+        <span class="site-stat-v" id="nav-stat-cpu">—</span>
+      </span>
+      <span class="site-stat-sep" aria-hidden="true"></span>
+      <span class="site-stat site-stat--ram">
+        <span class="site-stat-k">RAM</span>
+        <span class="site-stat-v" id="nav-stat-ram">—</span>
+      </span>
+      <span class="site-stat-sep" aria-hidden="true"></span>
+      <span class="site-stat site-stat--usb">
+        <span class="site-stat-k">USB</span>
+        <span class="site-stat-v" id="nav-stat-usb">—</span>
+      </span>
+      <span class="site-stat-sep" aria-hidden="true"></span>
+      <span class="site-stat site-stat--proj">
+        <span class="site-stat-k">PROJ</span>
+        <span class="site-stat-v" id="nav-stat-proj">—</span>
+      </span>
+    </div>
+    <div class="exib-head-actions">
+      <div id="hdmi" class="badge muted">HDMI …</div>
+      <button id="logout" class="secondary" type="button">Выйти</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="page-tabs" role="tablist">
+    <button type="button" class="tab active" role="tab" data-tab="player" aria-selected="true">Плеер</button>
+    <button type="button" class="tab" role="tab" data-tab="usb" aria-selected="false">USB</button>
+    <button type="button" class="tab" role="tab" data-tab="projector" aria-selected="false">Проектор</button>
+    <button type="button" class="tab" role="tab" data-tab="security" aria-selected="false">Безопасность</button>
+    <button type="button" class="tab" role="tab" data-tab="network" aria-selected="false">Сеть</button>
+  </div>
+
+  <section id="tab-player" class="tab-panel">
+    <main class="grid">
+      <div class="side-lists">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Флешка</h2>
+          <label class="upload" id="file-upload-btn">
+            Загрузить
+            <input id="file" type="file" accept="video/*,image/*,audio/*">
+          </label>
+        </div>
+        <p class="hint" id="files-now">ролики с флешки · отдельно тестовый ролик</p>
+        <ul id="files" class="files"></ul>
+        <div id="file-note" class="status-box note hidden" role="status">
+          <div class="status-text"></div>
+          <div class="status-progress hidden">
+            <div class="status-progress-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Настройки</h2>
+          <div class="panel-head-actions">
+            <button id="preset-save" class="secondary" type="button">Сохранить</button>
+            <button id="preset-load" class="primary" type="button">Загрузить</button>
+          </div>
+        </div>
+        <p class="hint" id="presets-now">только геометрия и громкость · на флешке <code>exib/presets/</code></p>
+        <ul id="presets" class="files presets"></ul>
+      </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Геометрия</h2>
+          <label class="chk">
+            <input id="free-corners" type="checkbox" checked>
+            Углы по отдельности
+          </label>
+        </div>
+
+        <div id="stage" class="stage" tabindex="0" title="Клик — выделить угол, сторону или всё. Стрелки — сдвиг.">
+          <svg id="quad" class="quad" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+            <polygon id="quad-poly" points="200,120 1480,120 1480,840 200,840"></polygon>
+            <line data-edge="top" class="quad-edge"></line>
+            <line data-edge="right" class="quad-edge"></line>
+            <line data-edge="bottom" class="quad-edge"></line>
+            <line data-edge="left" class="quad-edge"></line>
+            <text id="win-label" x="50%" y="50%" text-anchor="middle" dominant-baseline="middle">4 угла</text>
+            <g class="handles-free">
+              <circle data-c="0" r="36"></circle>
+              <circle data-c="1" r="36"></circle>
+              <circle data-c="2" r="36"></circle>
+              <circle data-c="3" r="36"></circle>
+            </g>
+            <g class="handles-parallel">
+              <rect data-c="0" class="corner-sq"></rect>
+              <rect data-c="1" class="corner-sq"></rect>
+              <rect data-c="2" class="corner-sq"></rect>
+              <rect data-c="3" class="corner-sq"></rect>
+              <rect data-edge="top" class="edge-mark"></rect>
+              <rect data-edge="right" class="edge-mark"></rect>
+              <rect data-edge="bottom" class="edge-mark"></rect>
+              <rect data-edge="left" class="edge-mark"></rect>
+            </g>
+          </svg>
+        </div>
+        <p class="hint">Клик — выделить угол или сторону. Стрелки сдвигают выделение на 1 px, Shift+стрелки — на 10 px.</p>
+
+        <div class="nums corners">
+          <label>ВЛ X <input id="c0x" type="number" step="1"></label>
+          <label>ВЛ Y <input id="c0y" type="number" step="1"></label>
+          <label>ВП X <input id="c1x" type="number" step="1"></label>
+          <label>ВП Y <input id="c1y" type="number" step="1"></label>
+          <label>НЛ X <input id="c2x" type="number" step="1"></label>
+          <label>НЛ Y <input id="c2y" type="number" step="1"></label>
+          <label>НП X <input id="c3x" type="number" step="1"></label>
+          <label>НП Y <input id="c3y" type="number" step="1"></label>
+        </div>
+
+        <div class="nums nums-2">
+          <label>Экран W <input id="sw" type="number" readonly tabindex="-1"></label>
+          <label>Экран H <input id="sh" type="number" readonly tabindex="-1"></label>
+        </div>
+        <p class="hint">W×H с HDMI, вручную не задаётся</p>
+
+        <div class="actions">
+          <button id="play" class="primary" type="button">Играть</button>
+          <button id="stop" class="secondary" type="button">Стоп</button>
+          <button id="reset" class="secondary" type="button">Прямоугольник</button>
+          <a class="secondary" href="/output.html" target="_blank">Превью в браузере</a>
+        </div>
+        <div class="vol">
+          <label for="volume">Громкость <strong id="vol-now">100</strong></label>
+          <input id="volume" type="range" min="0" max="100" step="1" value="100">
+        </div>
+        <div class="proj-quick">
+          <span class="proj-quick-label">Проектор</span>
+          <span id="proj-badge" class="badge off">RS232 …</span>
+          <button id="proj-on" class="start" type="button">Включить</button>
+          <button id="proj-off" class="danger" type="button">Выключить</button>
+        </div>
+        <div id="proj-quick-status" class="proj-io">
+          <div>запрос: <span data-proj="req">—</span></div>
+          <div>ответ: <span data-proj="rep">—</span></div>
+        </div>
+        <p id="status" class="status">—</p>
+      </section>
+    </main>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Журнал</h2>
+        <button id="log-clear" class="secondary" type="button">Очистить</button>
+      </div>
+      <ol id="log" class="log-list"></ol>
+    </section>
+  </section>
+
+  <section id="tab-usb" class="tab-panel hidden" hidden>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Флешка</h2>
+        <span id="usb-stick-badge" class="badge off">нет</span>
+      </div>
+      <p class="hint" id="usb-stick-now">загрузка…</p>
+      <ul id="usb-sticks" class="usb-list"></ul>
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>USB-RS232 WaveShare</h2>
+        <span id="usb-rs232-badge" class="badge off">нет</span>
+      </div>
+      <p class="hint" id="usb-rs232-now">загрузка…</p>
+      <ul id="usb-serial" class="usb-list"></ul>
+    </section>
+  </section>
+
+  <section id="tab-projector" class="tab-panel hidden" hidden>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>RS-232</h2>
+        <span id="proj-port-badge" class="badge off">нет</span>
+      </div>
+      <p class="hint" id="proj-port-now">загрузка…</p>
+      <label class="field">
+        <span>Порт</span>
+        <select id="proj-device"></select>
+      </label>
+      <label class="field">
+        <span>Скорость порта</span>
+        <select id="proj-baud">
+          <option value="2400">2400</option>
+          <option value="4800">4800</option>
+          <option value="9600" selected>9600</option>
+          <option value="19200">19200</option>
+          <option value="38400">38400</option>
+          <option value="57600">57600</option>
+          <option value="115200">115200</option>
+        </select>
+      </label>
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Команды проектора</h2>
+        <span id="proj-state-badge" class="badge off">нет опроса</span>
+      </div>
+      <p class="hint">Текст с <code>\r</code> <code>\n</code> <code>\x02</code> или hex-байты через пробел: <code>02 50 4F 4E 03</code>. Epson: <code>PWR ON\r</code>. BenQ: <code>\r*pow=on#\r</code>. Optoma: <code>~0000 1\r</code>. Сохраняется на <code>/persist</code>.</p>
+      <label class="field">
+        <span>Включение</span>
+        <input id="proj-on-cmd" class="mono" type="text" spellcheck="false" placeholder="PWR ON\r" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Выключение</span>
+        <input id="proj-off-cmd" class="mono" type="text" spellcheck="false" placeholder="PWR OFF\r" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Статус</span>
+        <input id="proj-status-cmd" class="mono" type="text" spellcheck="false" placeholder="~00124 1\r" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Интервал опроса, сек</span>
+        <input id="proj-status-interval" type="number" min="1" max="3600" step="1" value="5">
+      </label>
+      <label class="field">
+        <span>Коды ответа</span>
+        <textarea id="proj-codes" class="mono" rows="7" spellcheck="false" placeholder="OK0=выключен&#10;OK1=включён&#10;INFO0=standby&#10;INFO1=разогрев&#10;INFO2=охлаждение&#10;P=принято&#10;F=ошибка"></textarea>
+      </label>
+      <p class="hint">Каждая строка <code>код=подпись</code>. Код сравнивается с ASCII-ответом без CR/LF или с hex. Опрос шлёт команду статуса с заданным интервалом.</p>
+      <div class="actions">
+        <button id="proj-save" class="primary" type="button">Сохранить</button>
+        <button id="proj-test-on" class="start" type="button">Проверить вкл</button>
+        <button id="proj-test-off" class="danger" type="button">Проверить выкл</button>
+        <button id="proj-test-status" class="secondary" type="button">Проверить статус</button>
+      </div>
+      <div id="proj-io" class="proj-io">
+        <div>запрос: <span data-proj="req">—</span></div>
+        <div>ответ: <span data-proj="rep">—</span></div>
+      </div>
+      <p id="proj-status" class="status">—</p>
+    </section>
+  </section>
+
+  <section id="tab-security" class="tab-panel hidden" hidden>
+    <section class="panel">
+      <h2>Пароль админки</h2>
+      <p class="hint" id="auth-user">вход: —</p>
+      <div class="nums auth-grid">
+        <label>Текущий пароль <input id="pw-old" type="password" autocomplete="current-password"></label>
+        <label>Новый пароль <input id="pw-new" type="password" autocomplete="new-password"></label>
+      </div>
+      <div class="actions">
+        <button id="pw-save" class="primary" type="button">Сменить пароль</button>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Пульт зала</h2>
+      <p class="hint">Страница play/stop без логина, на отдельном порту. Не 8081 (админка) и не 22.</p>
+      <label class="field">
+        <span>Порт</span>
+        <input id="desk-port" type="number" min="1" max="65535" step="1" value="8080">
+      </label>
+      <p class="hint" id="desk-url">—</p>
+      <div class="actions">
+        <button id="desk-port-save" class="primary" type="button">Сохранить порт</button>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>API token</h2>
+      <p class="hint">Для скриптов и внешних клиентов: заголовок <span class="mono">Authorization: Bearer</span>.</p>
+      <label class="field">
+        <span>Bearer</span>
+        <input id="api-token" type="text" readonly>
+      </label>
+      <p class="hint mono" id="api-help">curl -H "Authorization: Bearer TOKEN" http://HOST/api/status</p>
+      <div class="actions">
+        <button id="token-copy" class="secondary" type="button">Копировать токен</button>
+        <button id="token-rotate" class="secondary" type="button">Перевыпустить токен</button>
+      </div>
+      <p id="sec-status" class="status">—</p>
+    </section>
+  </section>
+
+  <section id="tab-network" class="tab-panel hidden" hidden>
+    <section class="panel">
+      <h2>Сейчас</h2>
+      <p class="hint" id="net-now">загрузка…</p>
+      <ul id="net-ifaces" class="net-ifaces"></ul>
+    </section>
+    <section class="panel">
+      <h2>LAN</h2>
+      <label class="field">
+        <span>Имя хоста</span>
+        <input id="net-hostname" type="text" autocomplete="off" spellcheck="false">
+      </label>
+
+      <div class="net-switch" id="net-adapter" role="tablist" aria-label="Адаптер">
+        <button type="button" class="net-tab active" role="tab" data-value="eth" aria-selected="true">Кабель</button>
+        <button type="button" class="net-tab" role="tab" data-value="wifi" aria-selected="false">Wi‑Fi</button>
+      </div>
+      <div class="net-tab-body">
+      <div id="adapter-eth" class="adapter-panel">
+        <div id="net-ip-block">
+          <p class="hint" id="net-adapter-now">—</p>
+          <div class="field">
+            <span>Режим IP</span>
+            <div class="iptv-seg" id="net-method-seg" role="group" aria-label="Режим IP">
+              <button type="button" class="iptv-seg__btn is-active" data-value="dhcp">DHCP</button>
+              <button type="button" class="iptv-seg__btn" data-value="static">Статический IP</button>
+            </div>
+          </div>
+          <div id="net-static" class="nums">
+            <label>Адрес <input id="net-address" class="ip-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="1921687212"></label>
+            <label>Префикс / маска <input id="net-prefix" class="prefix-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="24 или 2552552550"></label>
+            <label>Шлюз <input id="net-gateway" class="ip-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="19216851"></label>
+            <label>DNS <input id="net-dns" class="ip-list" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="19216852"></label>
+          </div>
+          <p class="hint">Точки в адресе ставятся сами. Префикс — число 8–32 или маска вроде 255.255.255.0.</p>
+          <div class="actions">
+            <button id="net-save" class="primary" type="button">Применить</button>
+            <button id="net-reload" class="secondary" type="button">Обновить</button>
+          </div>
+          <p id="net-status" class="status">—</p>
+        </div>
+      </div>
+
+      <div id="adapter-wifi" class="adapter-panel hidden" hidden>
+        <div class="panel-head">
+          <p class="hint" id="wifi-now">загрузка…</p>
+          <label class="chk">
+            <input id="wifi-on" type="checkbox">
+            адаптер включён
+          </label>
+        </div>
+        <div class="nums wifi-creds">
+          <label>Сеть <input id="wifi-ssid" type="text" list="wifi-ssids" autocomplete="off" spellcheck="false" placeholder="SSID"></label>
+          <label>Пароль <input id="wifi-password" type="password" autocomplete="new-password"></label>
+        </div>
+        <div class="actions">
+          <button id="wifi-connect" class="primary" type="button">Подключиться</button>
+          <button id="wifi-scan" class="secondary" type="button">Сканировать</button>
+          <button id="wifi-disconnect" class="danger" type="button">Отключиться</button>
+        </div>
+        <ul id="wifi-nets" class="wifi-nets hidden" hidden></ul>
+        <p id="wifi-status" class="status">—</p>
+      </div>
+      </div>
+      <datalist id="wifi-ssids"></datalist>
+    </section>
+  </section>
+</div>
+
+<div id="confirm-modal" class="modal confirm-modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal-box modal-confirm">
+    <div class="modal-head">
+      <h2 id="confirm-title">Подтверждение</h2>
+      <button type="button" class="stop btn-modal-close" id="confirm-close" data-modal-close aria-label="Закрыть">×</button>
+    </div>
+    <p id="confirm-text" class="confirm-text"></p>
+    <div class="modal-actions">
+      <button type="button" class="stop" id="confirm-cancel" data-modal-close>Отмена</button>
+      <button type="button" class="kill" id="confirm-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="prompt-modal" class="modal prompt-modal hidden" role="dialog" aria-modal="true" aria-labelledby="prompt-title">
+  <div class="modal-box modal-confirm">
+    <div class="modal-head">
+      <h2 id="prompt-title">Ввод</h2>
+      <button type="button" class="stop btn-modal-close" id="prompt-close" data-modal-close aria-label="Закрыть">×</button>
+    </div>
+    <p id="prompt-text" class="confirm-text hidden"></p>
+    <label class="field" id="prompt-field">
+      <span id="prompt-label">Имя</span>
+      <input type="text" id="prompt-input" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="modal-actions">
+      <button type="button" class="stop" id="prompt-cancel" data-modal-close>Отмена</button>
+      <button type="button" class="refresh" id="prompt-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="/common/ui/modal.js?v=20260825v"></script>
+<script src="/common/ui/confirm.js?v=20260825v"></script>
+<script src="/common/ui/prompt.js?v=20260825v"></script>
+<script src="/common/ui/seg.js?v=20260825v"></script>
+<script src="/common/ui/note.js?v=20260825v"></script>
+<script src="/common/ui/dropdown.js?v=20260825v"></script>
+  <script src="/app.js?v=20260825x"></script>
+</body>
+</html>

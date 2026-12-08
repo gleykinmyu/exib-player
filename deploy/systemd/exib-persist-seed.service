@@ -1,0 +1,14 @@
+[Unit]
+Description=Seed exhibition persist partition (auth, NetworkManager)
+DefaultDependencies=no
+After=persist.mount local-fs.target
+Before=NetworkManager.service exib-player.service
+ConditionPathIsMountPoint=/persist
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/exib-player/persist-seed.sh
+
+[Install]
+WantedBy=multi-user.target NetworkManager.service

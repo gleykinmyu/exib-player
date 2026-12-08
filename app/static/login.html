@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <title>Вход — player-exib</title>
+  <link rel="stylesheet" href="/common/ui/page.css">
+  <link rel="stylesheet" href="/style.css?v=20260825v">
+</head>
+<body class="login">
+  <div class="wrap wrap-narrow">
+    <div class="panel">
+      <h1>player-exib</h1>
+      <p class="sub">Вход в панель управления</p>
+      <div id="err" class="note err hidden" role="alert"></div>
+      <form id="form" autocomplete="username">
+        <label class="field" for="user">
+          <span>Логин</span>
+          <input id="user" name="user" type="text" required autofocus>
+        </label>
+        <label class="field" for="password">
+          <span>Пароль</span>
+          <input id="password" type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button class="primary" type="submit">Войти</button>
+      </form>
+    </div>
+  </div>
+  <script>
+    const err = document.getElementById("err");
+    document.getElementById("form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      err.classList.add("hidden");
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
+        try {
+          const res = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              user: document.getElementById("user").value,
+              password: document.getElementById("password").value,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.error || "ошибка входа");
+          location.href = "/";
+        } finally {
+          clearTimeout(timer);
+        }
+      } catch (e) {
+        err.textContent = e.name === "AbortError" ? "нет ответа от плеера" : (e.message || "ошибка входа");
+        err.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
