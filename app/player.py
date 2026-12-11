@@ -7,6 +7,7 @@ import glob
 import json
 import math
 import os
+import shutil
 import signal
 import socket
 import subprocess
@@ -14,12 +15,26 @@ import threading
 import time
 from typing import Any
 
-SOCK = "/opt/exib-player/run/mpv.sock"
+import env_paths as paths
+
+SOCK = paths.MPV_SOCK
 LEGACY_SOCK = "/tmp/exib-mpv.sock"
-MEDIA_DIR = "/opt/exib-player/media"
-RUN_DIR = "/opt/exib-player/run"
-SHADER_PATH = os.path.join(RUN_DIR, "quad.hook")
-LOG_PATH = os.path.join(RUN_DIR, "mpv.log")
+MEDIA_DIR = paths.EXIB_MEDIA_DIR
+RUN_DIR = paths.EXIB_RUN_DIR
+SHADER_PATH = paths.QUAD_SHADER_PATH
+LOG_PATH = paths.MPV_LOG_PATH
+_USB_PREFIX = paths.usb_path_prefix()
+
+
+def effective_mpv_mode() -> str:
+    mode = paths.EXIB_MPV_MODE
+    if mode not in ("drm", "browser", "auto"):
+        mode = "auto"
+    if mode == "auto":
+        dri = os.path.isdir("/dev/dri")
+        mpv_bin = shutil.which("mpv")
+        return "drm" if dri and mpv_bin else "browser"
+    return mode
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp"}
 VIDEO_EXT = {".mp4", ".mkv", ".webm", ".mov", ".avi", ".m4v", ".ts"}
@@ -234,8 +249,11 @@ class MpvPlayer:
         self._volume = 100
         self._fade_gen = 0
         self._fade_lock = threading.Lock()
+        self._mode = effective_mpv_mode()
 
     def running(self) -> bool:
+        if self._mode == "browser":
+            return self.current is not None
         return self.proc is not None and self.proc.poll() is None
 
     def _reap(self, proc: subprocess.Popen[bytes] | None, timeout: float) -> None:
@@ -265,6 +283,8 @@ class MpvPlayer:
         self.current = None
         self.current_path = None
         self.source = "local"
+        if self._mode == "browser":
+            return
         if proc and proc.poll() is None:
             try:
                 os.killpg(proc.pid, signal.SIGTERM)
@@ -362,6 +382,15 @@ class MpvPlayer:
         self._geom = geom
         self._screen = screen
         self._fit = fit
+        if self._mode == "browser":
+            if not os.path.isfile(path):
+                self.last_error = "файл не найден"
+                return False
+            self.current = os.path.basename(path)
+            self.current_path = path
+            self.source = "usb" if path.startswith(_USB_PREFIX) else "local"
+            self.last_error = None
+            return True
         extra: list[str] = []
         ext = os.path.splitext(path)[1].lower()
         if ext in IMAGE_EXT:
@@ -428,7 +457,7 @@ class MpvPlayer:
                     self.ipc(["get_property", "filename"], timeout=0.4)
                     self.current = os.path.basename(path)
                     self.current_path = path
-                    self.source = "usb" if path.startswith("/media/exib/") else "local"
+                    self.source = "usb" if path.startswith(_USB_PREFIX) else "local"
                     self.last_error = None
                     return True
                 except OSError:
@@ -437,7 +466,7 @@ class MpvPlayer:
         # Process is alive; treat as playing even if IPC is late.
         self.current = os.path.basename(path)
         self.current_path = path
-        self.source = "usb" if path.startswith("/media/exib/") else "local"
+        self.source = "usb" if path.startswith(_USB_PREFIX) else "local"
         self.last_error = None
         return True
 

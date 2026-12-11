@@ -1,0 +1,95 @@
+# Public hall remote (desk) — listen port from DESK_PORT env
+server {
+    listen ${DESK_PORT} default_server;
+    listen [::]:${DESK_PORT} default_server;
+    server_name _;
+
+    client_max_body_size 32k;
+
+    root ${STATIC_ROOT};
+    index desk.html;
+
+    location = / {
+        rewrite ^ /desk.html last;
+    }
+
+    location = /desk.html {
+        add_header Cache-Control "no-store";
+    }
+
+    location = /desk.js {
+        add_header Cache-Control "no-store";
+    }
+
+    location = /style.css {
+        add_header Cache-Control "no-store";
+    }
+
+    location = /favicon.ico {
+        return 204;
+    }
+
+    location ^~ /common/ {
+        add_header Cache-Control "public, max-age=86400";
+    }
+
+    location = /api/health {
+        include /etc/nginx/proxy_params;
+        proxy_pass http://${PLAYER_UPSTREAM};
+        proxy_http_version 1.1;
+    }
+
+    location = /api/desk {
+        include /etc/nginx/proxy_params;
+        proxy_pass http://${PLAYER_UPSTREAM};
+        proxy_http_version 1.1;
+    }
+
+    location = /api/hoststats {
+        include /etc/nginx/proxy_params;
+        proxy_pass http://${PLAYER_UPSTREAM};
+        proxy_http_version 1.1;
+    }
+
+    location = /api/play {
+        limit_except POST OPTIONS {
+            deny all;
+        }
+        include /etc/nginx/proxy_params;
+        proxy_pass http://${PLAYER_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+    }
+
+    location = /api/stop {
+        limit_except POST OPTIONS {
+            deny all;
+        }
+        include /etc/nginx/proxy_params;
+        proxy_pass http://${PLAYER_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+    }
+
+    location = /api/projector/power {
+        limit_except POST OPTIONS {
+            deny all;
+        }
+        include /etc/nginx/proxy_params;
+        proxy_pass http://${PLAYER_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+    }
+
+    location /api/ {
+        default_type application/json;
+        return 404 '{"ok":false,"error":"not found"}';
+    }
+
+    location / {
+        return 404;
+    }
+}

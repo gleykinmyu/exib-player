@@ -1,0 +1,43 @@
+services:
+  player:
+    build:
+      context: .
+      dockerfile: docker/player/Dockerfile
+    environment:
+      EXIB_ROOT: /app
+      EXIB_PERSIST: /data/persist/exib
+      EXIB_MEDIA_DIR: /data/media
+      EXIB_RUN_DIR: /data/run
+      EXIB_BIND_HOST: "0.0.0.0"
+      EXIB_SKIP_NGINX_SYNC: "1"
+      EXIB_MPV_MODE: ${EXIB_MPV_MODE:-browser}
+    volumes:
+      - exib_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8765/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: .
+      dockerfile: docker/admin/Dockerfile
+    ports:
+      - "8081:8081"
+      - "${DESK_PORT:-8080}:${DESK_PORT:-8080}"
+    environment:
+      PLAYER_UPSTREAM: player:8765
+      DESK_PORT: ${DESK_PORT:-8080}
+      MEDIA_DIR: /data/media
+    volumes:
+      - exib_data:/data:ro
+    depends_on:
+      player:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  exib_data:

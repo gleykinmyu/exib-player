@@ -1,0 +1,108 @@
+# Admin UI (login) + authenticated API proxy to player
+server {
+    listen 8081;
+    listen [::]:8081;
+    server_name _;
+
+    client_max_body_size 4G;
+    client_body_timeout 600s;
+
+    root ${STATIC_ROOT};
+    index index.html;
+
+    location = /api/authz {
+        internal;
+        proxy_pass http://${PLAYER_UPSTREAM}/api/authz;
+        proxy_method GET;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Cookie $http_cookie;
+        proxy_set_header Authorization $http_authorization;
+    }
+
+    location = /login.html {
+        add_header Cache-Control "no-store";
+    }
+
+    location ^~ /common/ {
+        add_header Cache-Control "public, max-age=86400";
+    }
+
+    location = /style.css {
+        add_header Cache-Control "no-store";
+    }
+
+    location = /api/login {
+        include /etc/nginx/proxy_params;
+        proxy_pass http://${PLAYER_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Cookie $http_cookie;
+        proxy_set_header Authorization $http_authorization;
+    }
+
+    location = /api/logout {
+        include /etc/nginx/proxy_params;
+        proxy_pass http://${PLAYER_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Cookie $http_cookie;
+    }
+
+    location = /api/health {
+        include /etc/nginx/proxy_params;
+        proxy_pass http://${PLAYER_UPSTREAM};
+        proxy_http_version 1.1;
+    }
+
+    location = /api/hoststats {
+        include /etc/nginx/proxy_params;
+        proxy_pass http://${PLAYER_UPSTREAM};
+        proxy_http_version 1.1;
+    }
+
+    location /api/ {
+        if ($request_method = OPTIONS) {
+            add_header Access-Control-Allow-Origin *;
+            add_header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS";
+            add_header Access-Control-Allow-Headers "Authorization, Content-Type";
+            add_header Content-Length 0;
+            return 204;
+        }
+        auth_request /api/authz;
+        error_page 401 = @api_unauth;
+        include /etc/nginx/proxy_params;
+        proxy_pass http://${PLAYER_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Cookie $http_cookie;
+        proxy_set_header Authorization $http_authorization;
+        proxy_read_timeout 3600s;
+        proxy_request_buffering off;
+        proxy_buffering off;
+    }
+
+    location @api_unauth {
+        default_type application/json;
+        add_header Cache-Control "no-store";
+        add_header Access-Control-Allow-Origin *;
+        return 401 '{"ok":false,"error":"unauthorized"}';
+    }
+
+    location / {
+        auth_request /api/authz;
+        error_page 401 = @go_login;
+        add_header Cache-Control "no-store";
+        try_files $uri $uri/ /index.html;
+    }
+
+    location @go_login {
+        return 302 /login.html;
+    }
+
+    location /media/ {
+        auth_request /api/authz;
+        error_page 401 = @go_login;
+        alias ${MEDIA_DIR}/;
+        autoindex off;
+        add_header Accept-Ranges bytes;
+        add_header Cache-Control "private, max-age=60";
+    }
+}

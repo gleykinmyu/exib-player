@@ -8,21 +8,23 @@ import os
 import subprocess
 from typing import Any
 
-PERSIST_PATH = "/persist/exib/access.json"
-BOARD_PATH = "/opt/exib-player/access.json"
+import env_paths as paths
+
+PERSIST_PATH = paths.PERSIST_ACCESS
+BOARD_PATH = paths.ACCESS_BOARD_PATH
 HELPER = "/usr/local/sbin/exib-apply-desk-port"
 DEFAULT_PORT = 8080
 ADMIN_PORT = 8081
-API_PORT = 8765
+API_PORT = paths.EXIB_API_PORT
 RESERVED = {22, ADMIN_PORT, API_PORT}
 
 
 def _paths() -> list[str]:
-    paths = []
-    if os.path.ismount("/persist") or os.path.isdir("/persist/exib"):
-        paths.append(PERSIST_PATH)
-    paths.append(BOARD_PATH)
-    return paths
+    out: list[str] = []
+    if paths.persist_active() or os.path.isdir(paths.EXIB_PERSIST):
+        out.append(PERSIST_PATH)
+    out.append(BOARD_PATH)
+    return out
 
 
 def load() -> dict[str, Any]:
@@ -89,6 +91,8 @@ def apply_desk_port(value: object) -> int:
     data = dict(previous)
     data["desk_port"] = port
     save(data)
+    if paths.EXIB_SKIP_NGINX_SYNC:
+        return port
     proc = subprocess.run(
         ["sudo", "-n", HELPER, str(port)],
         capture_output=True,
@@ -105,6 +109,8 @@ def apply_desk_port(value: object) -> int:
 def sync_nginx() -> int | None:
     """Apply the saved port so nginx matches persist after reboot."""
     port = desk_port()
+    if paths.EXIB_SKIP_NGINX_SYNC:
+        return port
     try:
         return apply_desk_port(port)
     except (RuntimeError, ValueError, OSError, subprocess.TimeoutExpired):

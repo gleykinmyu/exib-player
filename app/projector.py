@@ -11,10 +11,11 @@ import threading
 import time
 from typing import Any
 
+import env_paths as paths
 import usb as usbsvc
 
-PERSIST_PATH = "/persist/exib/projector.json"
-FALLBACK_PATH = "/opt/exib-player/run/projector.json"
+PERSIST_PATH = paths.PERSIST_PROJECTOR
+FALLBACK_PATH = paths.PROJECTOR_FALLBACK
 HEX_LINE = re.compile(r"^(?:[0-9A-Fa-f]{2}(?:\s+|$))+$")
 BAUDS = (2400, 4800, 9600, 19200, 38400, 57600, 115200)
 _BAUD_FLAG = {
@@ -43,7 +44,7 @@ CODE_PAIR = re.compile(r"(\S+?)\s*=\s*(.*?)(?=\s+\S+=|$)")
 
 
 def _config_path() -> str:
-    if os.path.ismount("/persist"):
+    if paths.persist_active():
         return PERSIST_PATH
     return FALLBACK_PATH
 

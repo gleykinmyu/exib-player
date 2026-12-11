@@ -13,9 +13,11 @@ import time
 from http.cookies import SimpleCookie
 from typing import Any
 
-AUTH_PATH = "/opt/exib-player/auth.json"
-PERSIST_AUTH = "/persist/exib/auth.json"
-CREDS_PATH = "/opt/exib-player/run/credentials.txt"
+import env_paths as paths
+
+AUTH_PATH = paths.AUTH_BOARD_PATH
+PERSIST_AUTH = paths.PERSIST_AUTH
+CREDS_PATH = paths.CREDS_PATH
 COOKIE = "exib_session"
 SESSION_TTL = 7 * 24 * 3600
 
@@ -24,7 +26,7 @@ _sessions: dict[str, dict[str, Any]] = {}
 
 
 def _auth_path() -> str:
-    if os.path.ismount("/persist"):
+    if paths.persist_active():
         return PERSIST_AUTH
     if os.path.isfile(PERSIST_AUTH):
         return PERSIST_AUTH

@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 import access as accesssvc
 import auth as authsvc
+import env_paths as paths
 import hoststats
 import net as netsvc
 import projector as projsvc
@@ -28,10 +29,10 @@ from player import (
     detect_screen,
 )
 
-HOST = "127.0.0.1"
-PORT = 8765
-CONFIG_PATH = "/opt/exib-player/config.json"
-PERSIST_CONFIG = "/persist/exib/config.json"
+HOST = paths.EXIB_BIND_HOST
+PORT = paths.EXIB_API_PORT
+CONFIG_PATH = paths.CONFIG_PATH
+PERSIST_CONFIG = paths.PERSIST_CONFIG
 SAFE_NAME = re.compile(r"^[\w.\- ()\[\]]+$", re.UNICODE)
 MAX_EVENTS = 400
 FLUSH_SEC = 30
@@ -369,7 +370,7 @@ def apply_volume(value: object, log: bool = True, fade: bool = False) -> dict:
 
 def load_config() -> dict:
     cfg = default_config()
-    persist = PERSIST_CONFIG if os.path.ismount("/persist") else ""
+    persist = PERSIST_CONFIG if paths.persist_active() else ""
     board = CONFIG_PATH if os.path.isfile(CONFIG_PATH) else ""
     usb = usbsvc.config_path(create=False) or ""
     usb_file = usb if usb and os.path.isfile(usb) else ""
@@ -397,7 +398,7 @@ def save_config(cfg: dict) -> list[str]:
     global _config_warn
     failed: list[str] = []
     targets: list[tuple[str, str]] = []
-    if os.path.ismount("/persist"):
+    if paths.persist_active():
         targets.append(("persist", PERSIST_CONFIG))
     targets.append(("плата", CONFIG_PATH))
     usb = usbsvc.config_path(create=True)

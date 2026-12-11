@@ -22,7 +22,9 @@ import threading
 import time
 from typing import Any
 
-MOUNT_ROOT = "/media/exib"
+import env_paths as paths
+
+MOUNT_ROOT = paths.EXIB_USB_MOUNT
 OWNER = "exib"
 SAFE = re.compile(r"[^A-Za-z0-9._-]+")
 
