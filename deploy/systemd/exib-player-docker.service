@@ -1,0 +1,18 @@
+[Unit]
+Description=Exhibition player (Docker Compose)
+Documentation=https://github.com/gleykinmyu/exib-player
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/exib-player
+Environment=COMPOSE_FILE=compose.yaml:compose.pi.yaml
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose down
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

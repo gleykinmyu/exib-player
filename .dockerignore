@@ -1,0 +1,15 @@
+.git
+.gitignore
+.cursor
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+docs
+deploy
+sbin
+*.md
+!README.md
+.env
+.env.*
+!.env.example
+data

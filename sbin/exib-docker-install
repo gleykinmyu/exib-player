@@ -1,0 +1,40 @@
+#!/bin/sh
+# Установка Docker Engine + compose plugin (Debian / Raspberry Pi OS).
+# Запуск: sudo ./sbin/exib-docker-install
+
+set -eu
+
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Запустите от root: sudo $0" >&2
+  exit 1
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y ca-certificates curl
+
+if ! command -v docker >/dev/null 2>&1; then
+  apt-get install -y docker.io
+fi
+
+if ! docker compose version >/dev/null 2>&1; then
+  if ! command -v docker-compose >/dev/null 2>&1; then
+  apt-get install -y docker-compose \
+    || apt-get install -y docker-compose-plugin \
+    || apt-get install -y docker-compose-v2 \
+    || true
+  fi
+fi
+
+systemctl enable --now docker
+
+if [ -n "${SUDO_USER:-}" ] && id "$SUDO_USER" >/dev/null 2>&1; then
+  usermod -aG docker "$SUDO_USER" || true
+  echo "Пользователь $SUDO_USER добавлен в группу docker (перелогиньтесь)."
+fi
+
+docker --version
+docker compose version 2>/dev/null || docker-compose version 2>/dev/null || true
+
+echo "Готово. Дальше из каталога проекта:"
+echo "  docker compose -f compose.yaml -f compose.pi.yaml up -d --build"

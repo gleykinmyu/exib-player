@@ -1,0 +1,18 @@
+#!/bin/sh
+# Shrink root and create EXIB-PERSIST before the root fs is mounted.
+
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case $1 in
+prereqs)
+  prereqs
+  exit 0
+  ;;
+esac
+
+if [ -x /sbin/exib-persist-repart ]; then
+  /sbin/exib-persist-repart || true
+elif [ -x /usr/sbin/exib-persist-repart ]; then
+  /usr/sbin/exib-persist-repart || true
+fi
+exit 0

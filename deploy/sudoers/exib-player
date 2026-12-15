@@ -1,0 +1,2 @@
+Defaults:exib !requiretty
+exib ALL=(root) NOPASSWD: /usr/bin/nmcli, /usr/bin/hostnamectl, /usr/sbin/rfkill, /usr/bin/python3 /opt/exib-player/usb.py --scan, /usr/local/sbin/exib-apply-desk-port

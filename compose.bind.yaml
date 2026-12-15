@@ -1,0 +1,11 @@
+# Данные на диске хоста (удобно для бэкапов и подстановки медиа без docker cp).
+# Запуск: docker compose -f compose.yaml -f compose.bind.yaml up -d --build
+
+services:
+  player:
+    volumes:
+      - ./data:/data
+
+  admin:
+    volumes:
+      - ./data:/data:ro

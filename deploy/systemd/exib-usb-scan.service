@@ -1,0 +1,12 @@
+[Unit]
+Description=Scan exhibition USB storage and serial adapters
+After=local-fs.target
+
+[Service]
+Type=oneshot
+TimeoutStartSec=12
+ExecStart=/usr/bin/python3 /opt/exib-player/usb.py --scan
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

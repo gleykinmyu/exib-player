@@ -1,0 +1,4 @@
+{
+  "password_hash": "sha256:REPLACE_ME",
+  "api_token": "GENERATE_ON_FIRST_BOOT"
+}

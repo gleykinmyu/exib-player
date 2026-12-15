@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>output</title>
+  <link rel="stylesheet" href="/style.css?v=20260825v">
+</head>
+<body class="output">
+  <div id="layer"></div>
+  <script>
+    const layer = document.getElementById("layer");
+    let last = "";
+
+    function cornersOf(g) {
+      if (g.corners && g.corners.length >= 4) {
+        return g.corners.map((p) => ({ x: p.x, y: p.y }));
+      }
+      return [
+        { x: g.x, y: g.y },
+        { x: g.x + g.w, y: g.y },
+        { x: g.x, y: g.y + g.h },
+        { x: g.x + g.w, y: g.y + g.h },
+      ];
+    }
+
+    function solve(A, b) {
+      const n = b.length;
+      const M = A.map((row, i) => row.concat([b[i]]));
+      for (let col = 0; col < n; col++) {
+        let pivot = col;
+        for (let r = col + 1; r < n; r++) {
+          if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+        }
+        [M[col], M[pivot]] = [M[pivot], M[col]];
+        const den = M[col][col] || 1e-12;
+        for (let c = col; c <= n; c++) M[col][c] /= den;
+        for (let r = 0; r < n; r++) {
+          if (r === col) continue;
+          const f = M[r][col];
+          for (let c = col; c <= n; c++) M[r][c] -= f * M[col][c];
+        }
+      }
+      return M.map((row) => row[n]);
+    }
+
+    function matrix3d(w, h, dst) {
+      const src = [
+        { x: 0, y: 0 },
+        { x: w, y: 0 },
+        { x: 0, y: h },
+        { x: w, y: h },
+      ];
+      const A = [];
+      const b = [];
+      for (let i = 0; i < 4; i++) {
+        const s = src[i];
+        const d = dst[i];
+        A.push([s.x, s.y, 1, 0, 0, 0, -d.x * s.x, -d.x * s.y]);
+        b.push(d.x);
+        A.push([0, 0, 0, s.x, s.y, 1, -d.y * s.x, -d.y * s.y]);
+        b.push(d.y);
+      }
+      const h8 = solve(A, b);
+      const H = [...h8, 1];
+      return `matrix3d(${H[0]},${H[3]},0,${H[6]},${H[1]},${H[4]},0,${H[7]},0,0,1,0,${H[2]},${H[5]},0,${H[8]})`;
+    }
+
+    function place(el, screen, corners) {
+      const w = screen.w;
+      const h = screen.h;
+      el.style.width = w + "px";
+      el.style.height = h + "px";
+      el.style.objectFit = "fill";
+      el.style.transform = matrix3d(w, h, corners);
+    }
+
+    async function tick() {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const res = await fetch("/api/status", { credentials: "same-origin", signal: ctrl.signal, cache: "no-store" });
+        if (res.status === 401) return;
+        if (!res.ok) return;
+        const s = await res.json();
+        if (!s || !s.geometry || !s.screen) return;
+        const c = cornersOf(s.geometry);
+        const key = [s.current, c.map((p) => p.x + "," + p.y).join(";"), s.screen.w, s.screen.h].join("|");
+        const media = layer.querySelector("video, img");
+        if (media) place(media, s.screen, c);
+        if (key === last) return;
+        last = key;
+        layer.innerHTML = "";
+        if (!s.current) return;
+        const file = (s.files || []).find((f) => f.name === s.current);
+        const src = "/media/" + encodeURIComponent(s.current);
+        const el = document.createElement(file && file.kind === "image" ? "img" : "video");
+        el.src = src;
+        if (el.tagName === "VIDEO") {
+          el.autoplay = true;
+          el.loop = true;
+          el.controls = false;
+        }
+        place(el, s.screen, c);
+        layer.appendChild(el);
+        if (el.play) el.play().catch(() => {});
+      } catch (err) {
+        /* тихо: превью не должно ронять вкладку */
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    tick();
+    setInterval(tick, 400);
+  </script>
+</body>
+</html>

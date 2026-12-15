@@ -1,0 +1,39 @@
+# Raspberry Pi: HDMI + NetworkManager на хосте
+# docker compose -f compose.yaml -f compose.pi.yaml up -d --build
+
+services:
+  player:
+    network_mode: host
+    environment:
+      EXIB_MPV_MODE: auto
+    devices:
+      - /dev/dri:/dev/dri
+      - /dev/snd:/dev/snd
+    volumes:
+      - exib_data:/data
+      - /sys/class/drm:/sys/class/drm:ro
+      - /media/exib:/media/exib
+
+  host:
+    network_mode: host
+    environment:
+      EXIB_PLAYER_URL: http://127.0.0.1:8765
+    volumes:
+      - exib_data:/data
+      - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket
+      - /run/NetworkManager:/run/NetworkManager
+      - /etc/hostname:/etc/hostname
+      - /etc/NetworkManager:/etc/NetworkManager
+      - /persist:/persist
+      - /media/exib:/media/exib
+      - /dev/rfkill:/dev/rfkill
+      - /sys/class/rfkill:/sys/class/rfkill:ro
+    privileged: true
+
+  admin:
+    network_mode: host
+    environment:
+      PLAYER_UPSTREAM: 127.0.0.1:8765
+      HOST_UPSTREAM: 127.0.0.1:8766
+    volumes:
+      - exib_data:/data:ro

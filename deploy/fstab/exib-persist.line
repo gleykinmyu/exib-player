@@ -1,0 +1,1 @@
+LABEL=EXIB-PERSIST    /persist        ext4    defaults,noatime,nofail,x-systemd.device-timeout=8  0       2

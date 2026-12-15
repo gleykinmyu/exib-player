@@ -1,0 +1,20 @@
+[Unit]
+Description=Exhibition media player API
+After=network.target persist.mount exib-persist-seed.service
+
+[Service]
+Type=simple
+User=exib
+Group=exib
+SupplementaryGroups=video render audio dialout plugdev input
+Environment=PYTHONDONTWRITEBYTECODE=1
+WorkingDirectory=/opt/exib-player
+ExecStart=/usr/bin/python3 /opt/exib-player/api.py
+Restart=always
+RestartSec=2
+TimeoutStopSec=8
+KillMode=mixed
+KillSignal=SIGTERM
+
+[Install]
+WantedBy=multi-user.target
