@@ -1,0 +1,43 @@
+--- a/app/net.py
++++ b/app/net.py
+@@ -112,11 +112,9 @@
+     parts = (proc.stdout or "").strip().split(":")
+     wifi_hw = parts[0] == "enabled" if parts else False
+     wifi_on = parts[1] == "enabled" if len(parts) > 1 else False
+-    blocked = False
+-    if os.path.exists("/dev/rfkill"):
+-        rk = _run(["/usr/sbin/rfkill", "list", "wifi"])
+-        rk_out = rk.stdout or ""
+-        blocked = "Soft blocked: yes" in rk_out or "Hard blocked: yes" in rk_out
++    rk = _run(["/usr/sbin/rfkill", "list", "wifi"])
++    rk_out = rk.stdout or ""
++    blocked = "Soft blocked: yes" in rk_out or "Hard blocked: yes" in rk_out
+     show = _run(["nmcli", "-t", "-f", "GENERAL.STATE,GENERAL.CONNECTION", "device", "show", device])
+     state = ""
+     connection = ""
+@@ -457,10 +455,9 @@
+     device = str(info["device"])
+     if "enabled" in body:
+         if bool(body.get("enabled")):
+-            if os.path.exists("/dev/rfkill"):
+-                rk = _root(["/usr/sbin/rfkill", "unblock", "wifi"])
+-                if rk.returncode != 0:
+-                    raise RuntimeError((rk.stderr or rk.stdout or "rfkill failed").strip())
++            rk = _root(["/usr/sbin/rfkill", "unblock", "wifi"])
++            if rk.returncode != 0:
++                raise RuntimeError((rk.stderr or rk.stdout or "rfkill failed").strip())
+             radio = _root(["nmcli", "radio", "wifi", "on"])
+             if radio.returncode != 0:
+                 raise RuntimeError((radio.stderr or radio.stdout or "nmcli radio on failed").strip())
+--- a/compose.pi.yaml
++++ b/compose.pi.yaml
+@@ -26,8 +26,7 @@
+       - /etc/NetworkManager:/etc/NetworkManager
+       - /persist:/persist
+       - /media/exib:/media/exib
+-      - /dev/rfkill:/dev/rfkill
+-      - /sys/class/rfkill:/sys/class/rfkill:ro
++      - /dev:/dev
+     privileged: true
+ 
+   admin:
